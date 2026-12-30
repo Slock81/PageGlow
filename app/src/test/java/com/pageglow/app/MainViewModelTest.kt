@@ -2,11 +2,16 @@ package com.pageglow.app
 
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
+import com.pageglow.app.model.CardIcon
+import com.pageglow.app.model.CardStyle
 import com.pageglow.app.model.CardTemplate
 import com.pageglow.app.model.CardTypography
+import com.pageglow.app.model.IconPlacement
 import com.pageglow.app.model.QuoteSource
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.random.Random
 
 class MainViewModelTest {
 
@@ -77,5 +82,43 @@ class MainViewModelTest {
         assertEquals(CardTypography.MONO, viewModel.uiState.value.style.typography)
         assertEquals(CardAlignment.CENTER, viewModel.uiState.value.style.alignment)
         assertEquals(CardAspectRatio.SQUARE_1_1, viewModel.uiState.value.style.aspectRatio)
+    }
+
+    @Test
+    fun fontSizeIncreaseAndDecreaseAreClampedToBounds() {
+        val viewModel = MainViewModel()
+
+        repeat(20) { viewModel.onIncreaseFontSize() }
+        assertEquals(CardStyle.MAX_FONT_OFFSET_SP, viewModel.uiState.value.style.fontSizeOffsetSp)
+
+        repeat(20) { viewModel.onDecreaseFontSize() }
+        assertEquals(CardStyle.MIN_FONT_OFFSET_SP, viewModel.uiState.value.style.fontSizeOffsetSp)
+    }
+
+    @Test
+    fun randomizeStyleChangesAtLeastOneStyleProperty() {
+        val viewModel = MainViewModel()
+        val before = viewModel.uiState.value.style
+
+        viewModel.onRandomizeStyle(Random(42))
+        val after = viewModel.uiState.value.style
+
+        assertTrue(
+            after.template != before.template ||
+                after.typography != before.typography ||
+                after.alignment != before.alignment ||
+                after.icon != before.icon
+        )
+    }
+
+    @Test
+    fun selectingIconAndPlacementUpdatesStyle() {
+        val viewModel = MainViewModel()
+
+        viewModel.onIconSelected(CardIcon.WAND)
+        viewModel.onIconPlacementSelected(IconPlacement.TOP_RIGHT)
+
+        assertEquals(CardIcon.WAND, viewModel.uiState.value.style.icon)
+        assertEquals(IconPlacement.TOP_RIGHT, viewModel.uiState.value.style.iconPlacement)
     }
 }

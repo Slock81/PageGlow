@@ -24,7 +24,9 @@ import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -36,6 +38,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,12 +49,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.pageglow.app.EditorUiState
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
+import com.pageglow.app.model.CardIcon
 import com.pageglow.app.model.CardTemplate
 import com.pageglow.app.model.CardTypography
+import com.pageglow.app.model.IconPlacement
 import com.pageglow.app.model.QuoteSource
 import com.pageglow.app.ui.components.QuoteCardPreview
 
@@ -75,6 +81,11 @@ fun EditorScreen(
     onTypographySelect: (CardTypography) -> Unit,
     onAlignmentSelect: (CardAlignment) -> Unit,
     onAspectRatioSelect: (CardAspectRatio) -> Unit,
+    onIconSelect: (CardIcon) -> Unit,
+    onIconPlacementSelect: (IconPlacement) -> Unit,
+    onIncreaseFontSize: () -> Unit,
+    onDecreaseFontSize: () -> Unit,
+    onRandomizeStyle: () -> Unit,
     onSaveClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -90,6 +101,9 @@ fun EditorScreen(
             TopAppBar(
                 title = { Text("PageGlow") },
                 actions = {
+                    TextButton(onClick = onRandomizeStyle) {
+                        Text("Randomize")
+                    }
                     AssistChip(
                         onClick = {},
                         label = {
@@ -179,10 +193,17 @@ fun EditorScreen(
                         selectedTypography = style.typography,
                         selectedAlignment = style.alignment,
                         selectedAspectRatio = style.aspectRatio,
+                        selectedIcon = style.icon,
+                        selectedIconPlacement = style.iconPlacement,
+                        fontSizeOffsetSp = style.fontSizeOffsetSp,
                         onTemplateSelect = onTemplateSelect,
                         onTypographySelect = onTypographySelect,
                         onAlignmentSelect = onAlignmentSelect,
-                        onAspectRatioSelect = onAspectRatioSelect
+                        onAspectRatioSelect = onAspectRatioSelect,
+                        onIconSelect = onIconSelect,
+                        onIconPlacementSelect = onIconPlacementSelect,
+                        onIncreaseFontSize = onIncreaseFontSize,
+                        onDecreaseFontSize = onDecreaseFontSize
                     )
                 }
 
@@ -211,10 +232,17 @@ private fun StyleControls(
     selectedTypography: CardTypography,
     selectedAlignment: CardAlignment,
     selectedAspectRatio: CardAspectRatio,
+    selectedIcon: CardIcon,
+    selectedIconPlacement: IconPlacement,
+    fontSizeOffsetSp: Float,
     onTemplateSelect: (CardTemplate) -> Unit,
     onTypographySelect: (CardTypography) -> Unit,
     onAlignmentSelect: (CardAlignment) -> Unit,
-    onAspectRatioSelect: (CardAspectRatio) -> Unit
+    onAspectRatioSelect: (CardAspectRatio) -> Unit,
+    onIconSelect: (CardIcon) -> Unit,
+    onIconPlacementSelect: (IconPlacement) -> Unit,
+    onIncreaseFontSize: () -> Unit,
+    onDecreaseFontSize: () -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -265,7 +293,30 @@ private fun StyleControls(
             }
         }
 
-        Text("Typography", style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Typography", style = MaterialTheme.typography.labelLarge)
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                FilledTonalButton(
+                    onClick = onDecreaseFontSize,
+                    enabled = fontSizeOffsetSp > com.pageglow.app.model.CardStyle.MIN_FONT_OFFSET_SP
+                ) {
+                    Text("A-")
+                }
+                FilledTonalButton(
+                    onClick = onIncreaseFontSize,
+                    enabled = fontSizeOffsetSp < com.pageglow.app.model.CardStyle.MAX_FONT_OFFSET_SP
+                ) {
+                    Text("A+")
+                }
+            }
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -309,6 +360,48 @@ private fun StyleControls(
                             label = { Text(ratio.label.substringBefore(" ")) }
                         )
                     }
+                }
+            }
+        }
+
+        Text("Corner Icon", style = MaterialTheme.typography.labelLarge)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            CardIcon.entries.forEach { icon ->
+                FilterChip(
+                    selected = icon == selectedIcon,
+                    onClick = { onIconSelect(icon) },
+                    leadingIcon = icon.drawableRes?.let { resId ->
+                        {
+                            Icon(
+                                painter = painterResource(id = resId),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    },
+                    label = { Text(icon.label) }
+                )
+            }
+        }
+
+        if (selectedIcon != CardIcon.NONE) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text("Placement", style = MaterialTheme.typography.labelMedium)
+                IconPlacement.entries.forEach { placement ->
+                    FilterChip(
+                        selected = placement == selectedIconPlacement,
+                        onClick = { onIconPlacementSelect(placement) },
+                        label = { Text(placement.label) }
+                    )
                 }
             }
         }

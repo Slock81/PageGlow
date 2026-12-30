@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import com.pageglow.app.domain.ShareIntentParser
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
+import com.pageglow.app.model.CardIcon
 import com.pageglow.app.model.CardStyle
 import com.pageglow.app.model.CardTemplate
 import com.pageglow.app.model.CardTypography
+import com.pageglow.app.model.IconPlacement
 import com.pageglow.app.model.QuoteDraft
 import com.pageglow.app.model.QuoteSource
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -100,5 +102,62 @@ class MainViewModel : ViewModel() {
 
     fun onAspectRatioSelected(aspectRatio: CardAspectRatio) {
         _uiState.update { it.copy(style = it.style.copy(aspectRatio = aspectRatio)) }
+    }
+
+    fun onIconSelected(icon: CardIcon) {
+        _uiState.update { it.copy(style = it.style.copy(icon = icon)) }
+    }
+
+    fun onIconPlacementSelected(placement: IconPlacement) {
+        _uiState.update { it.copy(style = it.style.copy(iconPlacement = placement)) }
+    }
+
+    fun onIncreaseFontSize() {
+        _uiState.update { state ->
+            val next = (state.style.fontSizeOffsetSp + CardStyle.FONT_STEP_SP)
+                .coerceAtMost(CardStyle.MAX_FONT_OFFSET_SP)
+            state.copy(style = state.style.copy(fontSizeOffsetSp = next))
+        }
+    }
+
+    fun onDecreaseFontSize() {
+        _uiState.update { state ->
+            val next = (state.style.fontSizeOffsetSp - CardStyle.FONT_STEP_SP)
+                .coerceAtLeast(CardStyle.MIN_FONT_OFFSET_SP)
+            state.copy(style = state.style.copy(fontSizeOffsetSp = next))
+        }
+    }
+
+    fun onRandomizeStyle(random: kotlin.random.Random = kotlin.random.Random.Default) {
+        _uiState.update { state ->
+            val current = state.style
+            val templates = CardTemplate.entries
+            val typographies = CardTypography.entries
+            val alignments = CardAlignment.entries
+            val icons = CardIcon.entries
+
+            var nextTemplate = templates[random.nextInt(templates.size)]
+            val nextTypography = typographies[random.nextInt(typographies.size)]
+            val nextAlignment = alignments[random.nextInt(alignments.size)]
+            val nextIcon = icons[random.nextInt(icons.size)]
+
+            // Ensure at least one property changes so mashing Randomize always feels responsive.
+            if (nextTemplate == current.template &&
+                nextTypography == current.typography &&
+                nextAlignment == current.alignment &&
+                nextIcon == current.icon
+            ) {
+                nextTemplate = templates.first { it != current.template }
+            }
+
+            state.copy(
+                style = current.copy(
+                    template = nextTemplate,
+                    typography = nextTypography,
+                    alignment = nextAlignment,
+                    icon = nextIcon
+                )
+            )
+        }
     }
 }

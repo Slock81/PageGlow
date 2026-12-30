@@ -1,5 +1,6 @@
 package com.pageglow.app.domain
 
+import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -11,9 +12,9 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.compose.ui.graphics.toArgb
+import androidx.core.content.res.ResourcesCompat
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardStyle
-import com.pageglow.app.model.CardTypography
 import com.pageglow.app.model.QuoteDraft
 
 /**
@@ -22,7 +23,7 @@ import com.pageglow.app.model.QuoteDraft
  */
 object CardRenderer {
 
-    fun render(draft: QuoteDraft, style: CardStyle): Bitmap {
+    fun render(context: Context, draft: QuoteDraft, style: CardStyle): Bitmap {
         val width = style.aspectRatio.widthPx
         val height = style.aspectRatio.heightPx
         val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
@@ -63,11 +64,11 @@ object CardRenderer {
             borderPaint
         )
 
-        val baseTypeface = when (style.typography) {
-            CardTypography.SERIF -> Typeface.SERIF
-            CardTypography.SANS -> Typeface.SANS_SERIF
-            CardTypography.MONO -> Typeface.MONOSPACE
-        }
+        BackdropRenderer.draw(context, canvas, width.toFloat(), height.toFloat(), style)
+
+        val baseTypeface = style.typography.fontRes?.let { resId ->
+            ResourcesCompat.getFont(context, resId)
+        } ?: Typeface.SANS_SERIF
 
         val layoutAlignment = when (style.alignment) {
             CardAlignment.START -> Layout.Alignment.ALIGN_NORMAL
@@ -170,12 +171,15 @@ object CardRenderer {
 
         // Quote body centered vertically in available space, shrinking font size if needed to prevent clipping
         val displayQuote = draft.quote.trim().ifEmpty { "Your highlighted passage will appear here…" }
-        val startSp = when {
-            displayQuote.length > 260 -> 15f
-            displayQuote.length > 160 -> 17f
-            displayQuote.length > 90 -> 19f
-            else -> 22f
+        val isSquare = style.aspectRatio == com.pageglow.app.model.CardAspectRatio.SQUARE_1_1
+        val baseSp = when {
+            displayQuote.length > 340 -> if (isSquare) 13f else 14f
+            displayQuote.length > 260 -> if (isSquare) 14f else 15f
+            displayQuote.length > 160 -> if (isSquare) 15f else 17f
+            displayQuote.length > 90 -> if (isSquare) 17f else 19f
+            else -> if (isSquare) 20f else 22f
         }
+        val startSp = (baseSp + style.fontSizeOffsetSp).coerceAtLeast(11f)
         val availableTop = topSectionBottom + (8f * scale)
         val availableBottom = attributionTop - (12f * scale)
         val availableHeight = (availableBottom - availableTop).coerceAtLeast(0f)

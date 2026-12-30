@@ -54,13 +54,18 @@ class MainActivity : ComponentActivity() {
                     onTypographySelect = viewModel::onTypographySelected,
                     onAlignmentSelect = viewModel::onAlignmentSelected,
                     onAspectRatioSelect = viewModel::onAspectRatioSelected,
+                    onIconSelect = viewModel::onIconSelected,
+                    onIconPlacementSelect = viewModel::onIconPlacementSelected,
+                    onIncreaseFontSize = viewModel::onIncreaseFontSize,
+                    onDecreaseFontSize = viewModel::onDecreaseFontSize,
+                    onRandomizeStyle = { viewModel.onRandomizeStyle() },
                     onSaveClick = {
                         if (isExporting) return@EditorScreen
                         isExporting = true
                         scope.launch {
                             val result = withContext(Dispatchers.Default) {
                                 runCatching {
-                                    val bitmap = CardRenderer.render(uiState.draft, uiState.style)
+                                    val bitmap = CardRenderer.render(this@MainActivity, uiState.draft, uiState.style)
                                     try {
                                         withContext(Dispatchers.IO) {
                                             ImageExporter.saveToGallery(this@MainActivity, bitmap)
@@ -86,7 +91,7 @@ class MainActivity : ComponentActivity() {
                         scope.launch {
                             val result = withContext(Dispatchers.Default) {
                                 runCatching {
-                                    val bitmap = CardRenderer.render(uiState.draft, uiState.style)
+                                    val bitmap = CardRenderer.render(this@MainActivity, uiState.draft, uiState.style)
                                     try {
                                         withContext(Dispatchers.IO) {
                                             ImageExporter.createShareUri(this@MainActivity, bitmap)
