@@ -29,7 +29,7 @@ PageGlow is a native Android application that transforms highlighted text passag
 
 ## Status
 
-Initial planning complete. Waiting for Android Studio / SDK setup to begin Milestone 0.
+**Milestone 2 complete**: Added `MainViewModel` (`StateFlow`), live WYSIWYG `QuoteCardPreview`, and `EditorScreen`. Verified with unit tests and installed on device. Ready for Milestone 3 (Editorial Templates & Styling).
 
 ## Development Note
 
