@@ -154,8 +154,12 @@ object ShareIntentParser {
             changed = false
             for ((open, close) in pairs) {
                 if (current.first() == open && current.last() == close) {
-                    current = current.substring(1, current.length - 1).trim()
-                    changed = true
+                    val inner = current.substring(1, current.length - 1)
+                    // Only unwrap if the same quote characters don't appear internally (e.g. dialogue).
+                    if (!inner.contains(open) && !inner.contains(close)) {
+                        current = inner.trim()
+                        changed = true
+                    }
                     break
                 }
             }

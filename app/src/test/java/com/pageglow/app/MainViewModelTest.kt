@@ -1,5 +1,9 @@
 package com.pageglow.app
 
+import com.pageglow.app.model.CardAlignment
+import com.pageglow.app.model.CardAspectRatio
+import com.pageglow.app.model.CardTemplate
+import com.pageglow.app.model.CardTypography
 import com.pageglow.app.model.QuoteSource
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -55,5 +59,23 @@ class MainViewModelTest {
         assertEquals("", draft.bookTitle)
         assertEquals("", draft.author)
         assertEquals(QuoteSource.PASTED, draft.source)
+    }
+
+    @Test
+    fun selectingTemplateUpdatesDefaultsAndAllowsOverrides() {
+        val viewModel = MainViewModel()
+
+        viewModel.onTemplateSelected(CardTemplate.SWISS)
+        assertEquals(CardTemplate.SWISS, viewModel.uiState.value.style.template)
+        assertEquals(CardTypography.SANS, viewModel.uiState.value.style.typography)
+        assertEquals(CardAlignment.START, viewModel.uiState.value.style.alignment)
+
+        viewModel.onTypographySelected(CardTypography.MONO)
+        viewModel.onAlignmentSelected(CardAlignment.CENTER)
+        viewModel.onAspectRatioSelected(CardAspectRatio.SQUARE_1_1)
+
+        assertEquals(CardTypography.MONO, viewModel.uiState.value.style.typography)
+        assertEquals(CardAlignment.CENTER, viewModel.uiState.value.style.alignment)
+        assertEquals(CardAspectRatio.SQUARE_1_1, viewModel.uiState.value.style.aspectRatio)
     }
 }

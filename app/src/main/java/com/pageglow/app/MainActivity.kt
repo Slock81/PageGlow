@@ -7,11 +7,21 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
+import com.pageglow.app.domain.CardRenderer
+import com.pageglow.app.domain.ImageExporter
 import com.pageglow.app.ui.editor.EditorScreen
+import com.pageglow.app.ui.theme.PageGlowTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -26,14 +36,81 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
-            MaterialTheme {
+            val snackbarHostState = remember { SnackbarHostState() }
+            val scope = rememberCoroutineScope()
+            var isExporting by remember { mutableStateOf(false) }
+
+            PageGlowTheme {
                 EditorScreen(
                     uiState = uiState,
+                    isExporting = isExporting,
+                    snackbarHostState = snackbarHostState,
                     onQuoteChange = viewModel::onQuoteChanged,
                     onBookTitleChange = viewModel::onBookTitleChanged,
                     onAuthorChange = viewModel::onAuthorChanged,
                     onPasteFromClipboard = ::pasteFromClipboard,
-                    onClear = viewModel::onClear
+                    onClear = viewModel::onClear,
+                    onTemplateSelect = viewModel::onTemplateSelected,
+                    onTypographySelect = viewModel::onTypographySelected,
+                    onAlignmentSelect = viewModel::onAlignmentSelected,
+                    onAspectRatioSelect = viewModel::onAspectRatioSelected,
+                    onSaveClick = {
+                        if (isExporting) return@EditorScreen
+                        isExporting = true
+                        scope.launch {
+                            val result = withContext(Dispatchers.Default) {
+                                runCatching {
+                                    val bitmap = CardRenderer.render(uiState.draft, uiState.style)
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            ImageExporter.saveToGallery(this@MainActivity, bitmap)
+                                        }
+                                    } finally {
+                                        bitmap.recycle()
+                                    }
+                                }
+                            }
+                            isExporting = false
+                            result.onSuccess {
+                                snackbarHostState.showSnackbar("Saved to Pictures/PageGlow")
+                            }.onFailure { error ->
+                                snackbarHostState.showSnackbar(
+                                    error.localizedMessage ?: "Failed to save image"
+                                )
+                            }
+                        }
+                    },
+                    onShareClick = {
+                        if (isExporting) return@EditorScreen
+                        isExporting = true
+                        scope.launch {
+                            val result = withContext(Dispatchers.Default) {
+                                runCatching {
+                                    val bitmap = CardRenderer.render(uiState.draft, uiState.style)
+                                    try {
+                                        withContext(Dispatchers.IO) {
+                                            ImageExporter.createShareUri(this@MainActivity, bitmap)
+                                        }
+                                    } finally {
+                                        bitmap.recycle()
+                                    }
+                                }
+                            }
+                            isExporting = false
+                            result.onSuccess { uri ->
+                                val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "image/png"
+                                    putExtra(Intent.EXTRA_STREAM, uri)
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
+                                startActivity(Intent.createChooser(shareIntent, "Share Quote Card"))
+                            }.onFailure { error ->
+                                snackbarHostState.showSnackbar(
+                                    error.localizedMessage ?: "Failed to share image"
+                                )
+                            }
+                        }
+                    }
                 )
             }
         }

@@ -29,7 +29,18 @@ PageGlow is a native Android application that transforms highlighted text passag
 
 ## Status
 
-**Milestone 2 complete**: Added `MainViewModel` (`StateFlow`), live WYSIWYG `QuoteCardPreview`, and `EditorScreen`. Verified with unit tests and installed on device. Ready for Milestone 3 (Editorial Templates & Styling).
+**MVP Complete (Milestones 0–5)**:
+- `ACTION_SEND` (`text/plain`) share intake from Kindle and other reading apps + clipboard paste fallback
+- Conservative `ShareIntentParser` with unit test coverage
+- Live WYSIWYG quote card editor with 5 literary themes, typography/alignment/format controls, and adaptive Dark Mode / Material You UI
+- High-resolution (`1080×1350` & `1080×1080`) local PNG rendering with dynamic text fitting
+- Local gallery save (`Pictures/PageGlow` via `MediaStore`) and native Android share via `FileProvider`
+
+## Build & Test
+
+```powershell
+.\gradlew.bat testDebugUnitTest assembleDebug
+```
 
 ## Development Note
 

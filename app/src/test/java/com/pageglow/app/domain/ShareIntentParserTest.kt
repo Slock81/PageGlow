@@ -93,6 +93,29 @@ class ShareIntentParserTest {
     }
 
     @Test
+    fun preservesMultiParagraphQuoteAndInternalQuotes() {
+        val text = """
+            I thought of you when I read this quote from "Project Hail Mary" by Andy Weir -
+
+            "“I'm not saying it's a good idea,” he said.
+
+            “I'm saying it's our only idea.”"
+
+            Start reading this book for free: https://read.amazon.com/kp/kshare?asin=B08FHBV4ZX
+        """.trimIndent()
+
+        val result = ShareIntentParser.parse(text)
+
+        assertEquals(
+            "“I'm not saying it's a good idea,” he said.\n\n“I'm saying it's our only idea.”",
+            result.quote
+        )
+        assertEquals("Project Hail Mary", result.bookTitle)
+        assertEquals("Andy Weir", result.author)
+        assertTrue(result.wasMetadataExtracted)
+    }
+
+    @Test
     fun handlesEmptyOrNullInputGracefully() {
         val result = ShareIntentParser.parse("   ", subject = null)
 
