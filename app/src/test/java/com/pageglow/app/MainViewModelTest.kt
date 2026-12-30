@@ -1,5 +1,6 @@
 package com.pageglow.app
 
+import com.pageglow.app.model.BookGenre
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
 import com.pageglow.app.model.CardIcon
@@ -120,5 +121,18 @@ class MainViewModelTest {
 
         assertEquals(CardIcon.WAND, viewModel.uiState.value.style.icon)
         assertEquals(IconPlacement.TOP_RIGHT, viewModel.uiState.value.style.iconPlacement)
+    }
+
+    @Test
+    fun applyingGenreUpdatesThemeFontIconAndMatchedGenre() {
+        val viewModel = MainViewModel()
+
+        viewModel.onGenreApplied(BookGenre.DARK_FANTASY)
+
+        val state = viewModel.uiState.value
+        assertEquals(BookGenre.DARK_FANTASY, state.matchedGenre)
+        assertEquals(CardTemplate.DARK_FANTASY, state.style.template)
+        assertEquals(CardTypography.DRAMATIC, state.style.typography)
+        assertEquals(CardIcon.SWORD, state.style.icon)
     }
 }

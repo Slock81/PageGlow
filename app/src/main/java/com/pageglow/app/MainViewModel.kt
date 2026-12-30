@@ -2,6 +2,7 @@ package com.pageglow.app
 
 import androidx.lifecycle.ViewModel
 import com.pageglow.app.domain.ShareIntentParser
+import com.pageglow.app.model.BookGenre
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
 import com.pageglow.app.model.CardIcon
@@ -18,7 +19,9 @@ import kotlinx.coroutines.flow.update
 
 data class EditorUiState(
     val draft: QuoteDraft = defaultSampleDraft(),
-    val style: CardStyle = CardStyle()
+    val style: CardStyle = CardStyle(),
+    val matchedGenre: BookGenre? = null,
+    val isMatchingGenre: Boolean = false
 ) {
     companion object {
         fun defaultSampleDraft(): QuoteDraft = QuoteDraft(
@@ -44,7 +47,8 @@ class MainViewModel : ViewModel() {
                     bookTitle = parsed.bookTitle,
                     author = parsed.author,
                     source = QuoteSource.SHARED
-                )
+                ),
+                matchedGenre = null
             )
         }
     }
@@ -59,7 +63,8 @@ class MainViewModel : ViewModel() {
                     bookTitle = parsed.bookTitle,
                     author = parsed.author,
                     source = QuoteSource.PASTED
-                )
+                ),
+                matchedGenre = null
             )
         }
     }
@@ -110,6 +115,25 @@ class MainViewModel : ViewModel() {
 
     fun onIconPlacementSelected(placement: IconPlacement) {
         _uiState.update { it.copy(style = it.style.copy(iconPlacement = placement)) }
+    }
+
+    fun setMatchingGenre(isMatching: Boolean) {
+        _uiState.update { it.copy(isMatchingGenre = isMatching) }
+    }
+
+    fun onGenreApplied(genre: BookGenre) {
+        _uiState.update { state ->
+            state.copy(
+                matchedGenre = genre,
+                style = state.style.copy(
+                    template = genre.template,
+                    typography = genre.typography,
+                    alignment = genre.template.defaultAlignment,
+                    icon = genre.icon,
+                    iconPlacement = IconPlacement.OPPOSITE_CORNERS
+                )
+            )
+        }
     }
 
     fun onIncreaseFontSize() {

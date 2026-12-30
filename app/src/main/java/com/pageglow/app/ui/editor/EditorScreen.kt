@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.pageglow.app.EditorUiState
+import com.pageglow.app.model.BookGenre
 import com.pageglow.app.model.CardAlignment
 import com.pageglow.app.model.CardAspectRatio
 import com.pageglow.app.model.CardIcon
@@ -86,6 +87,8 @@ fun EditorScreen(
     onIncreaseFontSize: () -> Unit,
     onDecreaseFontSize: () -> Unit,
     onRandomizeStyle: () -> Unit,
+    onMatchGenreClick: () -> Unit,
+    onGenreSelect: (BookGenre) -> Unit,
     onSaveClick: () -> Unit,
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -196,6 +199,9 @@ fun EditorScreen(
                         selectedIcon = style.icon,
                         selectedIconPlacement = style.iconPlacement,
                         fontSizeOffsetSp = style.fontSizeOffsetSp,
+                        matchedGenre = uiState.matchedGenre,
+                        isMatchingGenre = uiState.isMatchingGenre,
+                        canMatchGenre = draft.bookTitle.isNotBlank(),
                         onTemplateSelect = onTemplateSelect,
                         onTypographySelect = onTypographySelect,
                         onAlignmentSelect = onAlignmentSelect,
@@ -203,7 +209,9 @@ fun EditorScreen(
                         onIconSelect = onIconSelect,
                         onIconPlacementSelect = onIconPlacementSelect,
                         onIncreaseFontSize = onIncreaseFontSize,
-                        onDecreaseFontSize = onDecreaseFontSize
+                        onDecreaseFontSize = onDecreaseFontSize,
+                        onMatchGenreClick = onMatchGenreClick,
+                        onGenreSelect = onGenreSelect
                     )
                 }
 
@@ -235,6 +243,9 @@ private fun StyleControls(
     selectedIcon: CardIcon,
     selectedIconPlacement: IconPlacement,
     fontSizeOffsetSp: Float,
+    matchedGenre: BookGenre?,
+    isMatchingGenre: Boolean,
+    canMatchGenre: Boolean,
     onTemplateSelect: (CardTemplate) -> Unit,
     onTypographySelect: (CardTypography) -> Unit,
     onAlignmentSelect: (CardAlignment) -> Unit,
@@ -242,12 +253,49 @@ private fun StyleControls(
     onIconSelect: (CardIcon) -> Unit,
     onIconPlacementSelect: (IconPlacement) -> Unit,
     onIncreaseFontSize: () -> Unit,
-    onDecreaseFontSize: () -> Unit
+    onDecreaseFontSize: () -> Unit,
+    onMatchGenreClick: () -> Unit,
+    onGenreSelect: (BookGenre) -> Unit
 ) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Book Genre", style = MaterialTheme.typography.labelLarge)
+            FilledTonalButton(
+                onClick = onMatchGenreClick,
+                enabled = canMatchGenre && !isMatchingGenre
+            ) {
+                if (isMatchingGenre) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(16.dp),
+                        strokeWidth = 2.dp
+                    )
+                } else {
+                    Text(if (matchedGenre != null) "Re-match Genre" else "Match Genre")
+                }
+            }
+        }
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            BookGenre.entries.forEach { genre ->
+                FilterChip(
+                    selected = genre == matchedGenre,
+                    onClick = { onGenreSelect(genre) },
+                    label = { Text(genre.displayName) }
+                )
+            }
+        }
+
         Text("Theme", style = MaterialTheme.typography.labelLarge)
         Row(
             modifier = Modifier
