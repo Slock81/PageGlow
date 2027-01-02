@@ -1,4 +1,14 @@
-# PageGlow
+<p align="center">
+  <img src="docs/branding/readme_hero.png" alt="PageGlow — Turn book highlights into shareable editorial quote cards" width="100%" />
+</p>
+
+<p align="center">
+  <strong>Native Android</strong> &bull;
+  <strong>Kotlin &amp; Jetpack Compose</strong> &bull;
+  <strong>Material 3</strong> &bull;
+  <strong>Android 10+ (API 29+)</strong> &bull;
+  <strong>Offline-First &amp; Ad-Free</strong>
+</p>
 
 PageGlow is a native Android application that transforms highlighted text passages from Kindle (and other reading apps) into polished, shareable quote cards.
 
