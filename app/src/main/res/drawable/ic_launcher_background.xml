@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep midnight-indigo base gradient -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="12"
+                android:startY="8"
+                android:endX="96"
+                android:endY="100"
+                android:type="linear">
+                <item android:color="#1E0B4B" android:offset="0.0" />
+                <item android:color="#090724" android:offset="0.52" />
+                <item android:color="#071854" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Left violet-magenta ambient glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="16"
+                android:centerY="48"
+                android:gradientRadius="62"
+                android:type="radial">
+                <item android:color="#995D18BA" android:offset="0.0" />
+                <item android:color="#403B1085" android:offset="0.48" />
+                <item android:color="#00100830" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right electric-blue ambient glow -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="92"
+                android:centerY="60"
+                android:gradientRadius="60"
+                android:type="radial">
+                <item android:color="#990A4CE0" android:offset="0.0" />
+                <item android:color="#40072B96" android:offset="0.5" />
+                <item android:color="#00071238" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle warm-indigo glow behind lower book area -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="54"
+                android:centerY="76"
+                android:gradientRadius="42"
+                android:type="radial">
+                <item android:color="#555A1FB5" android:offset="0.0" />
+                <item android:color="#00090724" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
